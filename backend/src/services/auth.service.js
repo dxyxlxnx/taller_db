@@ -1,7 +1,7 @@
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const { pool } = require('../config/db');
-const { DEFAULT_ROLE_ID, USER_STATES } = require('../models/user.model');
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { prisma } from '../config/db.js';
+import { DEFAULT_ROLE_ID, USER_STATES } from '../models/user.model.js';
 
 const SALT_ROUNDS = 10;
 
@@ -12,9 +12,9 @@ const createHttpError = (statusCode, message) => {
 };
 
 /**
- * Registers a new user in PostgreSQL with a hashed password.
+ * Registers a new user in PostgreSQL with a hashed password using Prisma ORM.
  */
-const registerUser = async ({
+export const registerUser = async ({
   role_id,
   id_card,
   username,
@@ -27,55 +27,42 @@ const registerUser = async ({
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   const assignedRoleId = role_id ?? DEFAULT_ROLE_ID;
 
-  const query = `
-    INSERT INTO users (
-      role_id,
-      id_card,
-      username,
-      first_name,
-      last_name,
-      password_hash,
-      phone_number,
-      email,
-      state,
-      first_access
-    )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
-    RETURNING
-      id,
-      role_id,
-      id_card,
-      username,
-      first_name,
-      last_name,
-      phone_number,
-      email,
-      state,
-      first_access,
-      last_access,
-      last_update
-  `;
-
-  const values = [
-    assignedRoleId,
-    id_card,
-    username,
-    first_name,
-    last_name,
-    passwordHash,
-    phone_number || null,
-    email,
-    USER_STATES.ACTIVE,
-  ];
-
   try {
-    const { rows } = await pool.query(query, values);
-    return rows[0];
+    const user = await prisma.users.create({
+      data: {
+        role_id: assignedRoleId,
+        id_card,
+        username,
+        first_name,
+        last_name,
+        password_hash: passwordHash,
+        phone_number: phone_number || null,
+        email,
+        state: USER_STATES.ACTIVE,
+      },
+      select: {
+        id: true,
+        role_id: true,
+        id_card: true,
+        username: true,
+        first_name: true,
+        last_name: true,
+        phone_number: true,
+        email: true,
+        state: true,
+        creation_date: true,
+        last_access: true,
+        last_update: true,
+      },
+    });
+
+    return user;
   } catch (error) {
-    if (error.code === '23505') {
-      throw createHttpError(409, 'User with this id_card or username already exists.');
+    if (error.code === 'P2002') {
+      const target = Array.isArray(error.meta?.target) ? error.meta.target.join(', ') : 'unique field';
+      throw createHttpError(409, `User with this ${target} already exists.`);
     }
-    if (error.code === '23503') {
+    if (error.code === 'P2003') {
       throw createHttpError(400, 'Invalid role_id provided.');
     }
     throw error;
@@ -85,34 +72,20 @@ const registerUser = async ({
 /**
  * Authenticates a user by email and password, updates last_access, and issues a JWT.
  */
-const loginUser = async ({ email, password }) => {
-  const query = `
-    SELECT
-      u.id,
-      u.role_id,
-      u.id_card,
-      u.username,
-      u.first_name,
-      u.last_name,
-      u.password_hash,
-      u.phone_number,
-      u.email,
-      u.state,
-      u.first_access,
-      u.last_access,
-      u.last_update,
-      r.charge AS role,
-      r.permission
-    FROM users u
-    INNER JOIN role r ON u.role_id = r.id
-    WHERE u.email = $1
-    LIMIT 1
-  `;
+export const loginUser = async ({ email, password }) => {
+  const userRecord = await prisma.users.findUnique({
+    where: { email },
+    include: {
+      role: {
+        select: {
+          charge: true,
+          permission: true,
+        },
+      },
+    },
+  });
 
-  const { rows } = await pool.query(query, [email]);
-  const userRecord = rows[0];
-
-  if (!userRecord) {
+  if (!userRecord || !userRecord.role) {
     throw createHttpError(401, 'Invalid email or password.');
   }
 
@@ -125,31 +98,31 @@ const loginUser = async ({ email, password }) => {
     throw createHttpError(401, 'Invalid email or password.');
   }
 
-  const { rows: updatedRows } = await pool.query(
-    'UPDATE users SET last_access = NOW() WHERE id = $1 RETURNING last_access',
-    [userRecord.id]
-  );
+  const updatedUser = await prisma.users.update({
+    where: { id: userRecord.id },
+    data: { last_access: new Date() },
+    select: { last_access: true },
+  });
 
   const tokenPayload = {
     id: userRecord.id,
     username: userRecord.username,
-    role: userRecord.role,
+    role: userRecord.role.charge,
   };
 
   const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
   });
 
-  const { password_hash, ...userWithoutPassword } = userRecord;
-  userWithoutPassword.last_access = updatedRows[0]?.last_access || userWithoutPassword.last_access;
+  const { password_hash, role, ...userBase } = userRecord;
 
   return {
     token,
-    user: userWithoutPassword,
+    user: {
+      ...userBase,
+      role: role.charge,
+      permission: role.permission,
+      last_access: updatedUser.last_access,
+    },
   };
-};
-
-module.exports = {
-  registerUser,
-  loginUser,
 };

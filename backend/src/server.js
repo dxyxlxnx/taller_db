@@ -1,16 +1,18 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-require('dotenv').config();
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import 'dotenv/config';
 
-const { testConnection } = require('./config/db');
-const authRoutes = require('./routes/auth.routes');
-const userRoutes = require('./routes/user.routes');
-const healthRoutes = require('./routes/health.routes');
-const { errorHandler } = require('./middleware/error.middleware');
+import { testConnection } from './config/db.js';
+import authRoutes from './routes/auth.routes.js';
+import userRoutes from './routes/user.routes.js';
+import healthRoutes from './routes/health.routes.js';
+import { errorHandler } from './middleware/error.middleware.js';
 
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Security and utility middlewares
@@ -37,15 +39,16 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 // Start server
-const startServer = async () => {
+export const startServer = async () => {
   await testConnection();
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 };
 
-if (require.main === module) {
+const isMainModule =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMainModule) {
   startServer();
 }
-
-module.exports = { app, startServer };

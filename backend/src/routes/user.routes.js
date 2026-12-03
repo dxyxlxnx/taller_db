@@ -1,10 +1,10 @@
-const express = require('express');
-const userController = require('../controllers/user.controller');
-const { verifyToken, authorizeRoles } = require('../middleware/auth.middleware');
-const { ROLES } = require('../models/user.model');
+import { Router } from 'express';
+import { getUsers } from '../controllers/user.controller.js';
+import { verifyToken, authorizeRoles } from '../middleware/auth.middleware.js';
+import { ROLES } from '../models/user.model.js';
 
-const router = express.Router();
+const router = Router();
 
-router.get('/', verifyToken, authorizeRoles(ROLES.ADMINISTRATOR), userController.getUsers);
+router.get('/', verifyToken, authorizeRoles(ROLES.ADMINISTRATOR), getUsers);
 
-module.exports = router;
+export default router;

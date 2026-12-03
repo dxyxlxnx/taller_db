@@ -1,30 +1,23 @@
 /**
- * Reference constants and schema definitions matching database/schema.sql.
+ * Reference constants and schema definitions matching SQL/01DataTypes.sql and SQL/02Tables.sql.
  */
-const ROLES = {
+export const ROLES = {
   ADMINISTRATOR: 'ADMINISTRATOR',
   MECHANIC: 'MECHANIC',
   CUSTOMER: 'CUSTOMER',
 };
 
-const DEFAULT_ROLE_ID = 3; // CUSTOMER
+export const DEFAULT_ROLE_ID = 3; // CUSTOMER
 
-const USER_STATES = {
+export const USER_STATES = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
   BLOCKED: 'BLOCKED',
   SUSPEND: 'SUSPEND',
 };
 
-const PERMISSIONS = {
+export const PERMISSIONS = {
   READ: 'READ',
   READ_WRITE: 'READ_WRITE',
   MANAGE: 'MANAGE',
-};
-
-module.exports = {
-  ROLES,
-  DEFAULT_ROLE_ID,
-  USER_STATES,
-  PERMISSIONS,
 };

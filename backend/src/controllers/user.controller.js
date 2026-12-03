@@ -1,6 +1,6 @@
-const userService = require('../services/user.service');
+import * as userService from '../services/user.service.js';
 
-const getUsers = async (req, res, next) => {
+export const getUsers = async (req, res, next) => {
   try {
     const users = await userService.getAllUsers();
     return res.status(200).json({
@@ -11,8 +11,4 @@ const getUsers = async (req, res, next) => {
   } catch (error) {
     return next(error);
   }
-};
-
-module.exports = {
-  getUsers,
 };

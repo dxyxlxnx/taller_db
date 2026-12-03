@@ -1,10 +1,10 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 /**
  * Verifies the Bearer JWT token in the Authorization header
  * and attaches { id, username, role } to req.user.
  */
-const verifyToken = (req, res, next) => {
+export const verifyToken = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -42,7 +42,7 @@ const verifyToken = (req, res, next) => {
 /**
  * Restricts route access to users whose role is included in allowedRoles.
  */
-const authorizeRoles = (...allowedRoles) => {
+export const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user || !req.user.role) {
       return res.status(403).json({
@@ -60,9 +60,4 @@ const authorizeRoles = (...allowedRoles) => {
 
     return next();
   };
-};
-
-module.exports = {
-  verifyToken,
-  authorizeRoles,
 };

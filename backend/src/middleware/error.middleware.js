@@ -1,7 +1,7 @@
 /**
  * Centralized error-handling middleware for Express.
  */
-const errorHandler = (err, req, res, next) => {
+export const errorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   const response = {
     success: false,
@@ -17,8 +17,4 @@ const errorHandler = (err, req, res, next) => {
   }
 
   res.status(statusCode).json(response);
-};
-
-module.exports = {
-  errorHandler,
 };

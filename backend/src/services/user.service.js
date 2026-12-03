@@ -1,34 +1,38 @@
-const { pool } = require('../config/db');
+import { prisma } from '../config/db.js';
 
 /**
- * Retrieves all users with their assigned role (excluding password_hash).
+ * Retrieves all users with their assigned role (excluding password_hash) using Prisma ORM.
  */
-const getAllUsers = async () => {
-  const query = `
-    SELECT
-      u.id,
-      u.role_id,
-      r.charge AS role,
-      r.permission,
-      u.id_card,
-      u.username,
-      u.first_name,
-      u.last_name,
-      u.phone_number,
-      u.email,
-      u.state,
-      u.first_access,
-      u.last_access,
-      u.last_update
-    FROM users u
-    LEFT JOIN role r ON u.role_id = r.id
-    ORDER BY u.id ASC
-  `;
+export const getAllUsers = async () => {
+  const users = await prisma.users.findMany({
+    select: {
+      id: true,
+      role_id: true,
+      id_card: true,
+      username: true,
+      first_name: true,
+      last_name: true,
+      phone_number: true,
+      email: true,
+      state: true,
+      creation_date: true,
+      last_access: true,
+      last_update: true,
+      role: {
+        select: {
+          charge: true,
+          permission: true,
+        },
+      },
+    },
+    orderBy: {
+      id: 'asc',
+    },
+  });
 
-  const { rows } = await pool.query(query);
-  return rows;
-};
-
-module.exports = {
-  getAllUsers,
+  return users.map(({ role, ...user }) => ({
+    ...user,
+    role: role?.charge ?? null,
+    permission: role?.permission ?? null,
+  }));
 };

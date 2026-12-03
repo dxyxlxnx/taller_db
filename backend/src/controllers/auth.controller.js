@@ -1,5 +1,5 @@
-const { z } = require('zod');
-const authService = require('../services/auth.service');
+import { z } from 'zod';
+import * as authService from '../services/auth.service.js';
 
 const registerSchema = z.object({
   role_id: z.number().int().positive().optional(),
@@ -17,7 +17,7 @@ const loginSchema = z.object({
   password: z.string().min(1, 'password is required'),
 });
 
-const register = async (req, res, next) => {
+export const register = async (req, res, next) => {
   try {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -39,7 +39,7 @@ const register = async (req, res, next) => {
   }
 };
 
-const login = async (req, res, next) => {
+export const login = async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -60,9 +60,4 @@ const login = async (req, res, next) => {
   } catch (error) {
     return next(error);
   }
-};
-
-module.exports = {
-  register,
-  login,
 };

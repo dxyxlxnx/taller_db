@@ -3,9 +3,13 @@
     "version": "1.0.0",
     "description": "Backend API for automotive workshop management system",
     "main": "src/server.js",
+    "type": "module",
     "scripts": {
         "start": "node src/server.js",
-        "dev": "nodemon src/server.js"
+        "dev": "nodemon src/server.js",
+        "prisma:validate": "prisma validate",
+        "prisma:generate": "prisma generate",
+        "prisma:studio": "prisma studio"
     },
     "keywords": [
         "express",
@@ -16,6 +20,7 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
+        "@prisma/client": "^6.19.3",
         "bcrypt": "^5.1.1",
         "cors": "^2.8.5",
         "dotenv": "^16.4.5",
@@ -27,6 +32,7 @@
         "zod": "^3.24.1"
     },
     "devDependencies": {
-        "nodemon": "^3.1.9"
+        "nodemon": "^3.1.9",
+        "prisma": "^6.19.3"
     }
 }
