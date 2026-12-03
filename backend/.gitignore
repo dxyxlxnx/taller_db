@@ -19,3 +19,7 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Postman VS Code extension (local view)
+.postman/
+postman/
+
