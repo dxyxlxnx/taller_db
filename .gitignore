@@ -16,3 +16,8 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Postman & test notes
+.postman/
+postman/
+pruebas.txt
