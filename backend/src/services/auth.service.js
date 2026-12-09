@@ -1,7 +1,9 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/db.js';
+import { createMailTransporter, sendPasswordRecoveryEmail } from '../config/mailer.js';
 import { DEFAULT_ROLE_ID, USER_STATES } from '../models/user.model.js';
+import { generateTemporaryPassword } from '../utils/password.util.js';
 
 const SALT_ROUNDS = 10;
 
@@ -125,4 +127,60 @@ export const loginUser = async ({ email, password }) => {
       last_access: updatedUser.last_access,
     },
   };
+};
+
+/**
+ * Validates that an active user exists for the provided email, generates a new
+ * temporary password, updates password_hash in PostgreSQL, and sends the email.
+ */
+export const recoverPassword = async ({ email }, transporter) => {
+  const userRecord = await prisma.users.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      first_name: true,
+      email: true,
+      state: true,
+    },
+  });
+
+  if (!userRecord) {
+    throw createHttpError(404, 'No user found with the provided email.');
+  }
+
+  if (userRecord.state !== USER_STATES.ACTIVE) {
+    throw createHttpError(403, `Account is not active (current state: ${userRecord.state}).`);
+  }
+
+  const mailTransporter = transporter ?? createMailTransporter();
+  const newPassword = generateTemporaryPassword(10);
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+
+  return prisma.$transaction(
+    async (tx) => {
+      const updatedUser = await tx.users.update({
+        where: { id: userRecord.id },
+        data: {
+          password_hash: passwordHash,
+          last_update: new Date(),
+        },
+        select: {
+          email: true,
+          last_update: true,
+        },
+      });
+
+      await sendPasswordRecoveryEmail(
+        {
+          to: userRecord.email,
+          firstName: userRecord.first_name,
+          newPassword,
+        },
+        mailTransporter
+      );
+
+      return updatedUser;
+    },
+    { maxWait: 5000, timeout: 20000 }
+  );
 };

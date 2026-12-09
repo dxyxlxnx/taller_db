@@ -17,6 +17,10 @@ const loginSchema = z.object({
   password: z.string().min(1, 'password is required'),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Invalid email format').max(100, 'email max length is 100'),
+});
+
 export const register = async (req, res, next) => {
   try {
     const parsed = registerSchema.safeParse(req.body);
@@ -56,6 +60,28 @@ export const login = async (req, res, next) => {
       message: 'Login successful',
       token: result.token,
       user: result.user,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation error',
+        errors: parsed.error.flatten().fieldErrors,
+      });
+    }
+
+    const result = await authService.recoverPassword(parsed.data);
+    return res.status(200).json({
+      success: true,
+      message: 'A new password has been generated and sent to the provided email address.',
+      data: result,
     });
   } catch (error) {
     return next(error);
