@@ -15,6 +15,8 @@ import {
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import catalogRoutes from './routes/catalog.routes.js';
+import vehicleRoutes from './routes/vehicle.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 
 export const app = express();
@@ -34,6 +36,8 @@ app.use('/api/v1', apiRateLimiter);
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/catalog', catalogRoutes);
+app.use('/api/v1/vehicles', vehicleRoutes);
 
 // 404 handler
 app.use((req, res) => {

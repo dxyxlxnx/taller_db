@@ -39,3 +39,19 @@ export const forgotPassword = async (req, res, next) => {
     return next(error);
   }
 };
+
+export const logout = async (req, res, next) => {
+  try {
+    const result = await authService.logoutUser({
+      token: req.token,
+      tokenExp: req.tokenExp,
+    });
+    return res.status(200).json({
+      success: true,
+      message: 'Logout successful. Session closed.',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};

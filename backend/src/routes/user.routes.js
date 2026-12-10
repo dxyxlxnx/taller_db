@@ -9,6 +9,10 @@ import {
 } from '../controllers/user.controller.js';
 import { verifyToken, authorizeRoles } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import {
+  readRateLimiter,
+  writeRateLimiter,
+} from '../middleware/rateLimit.middleware.js';
 import { ROLES } from '../models/user.model.js';
 import {
   updateProfileSchema,
@@ -21,14 +25,27 @@ import {
 const router = Router();
 
 // Authenticated user self-service routes (/me must precede /:id)
-router.get('/me', verifyToken, getMyProfile);
-router.patch('/me', verifyToken, validate(updateProfileSchema), updateMyProfile);
-router.patch('/me/password', verifyToken, validate(changePasswordSchema), changeMyPassword);
+router.get('/me', readRateLimiter, verifyToken, getMyProfile);
+router.patch(
+  '/me',
+  writeRateLimiter,
+  verifyToken,
+  validate(updateProfileSchema),
+  updateMyProfile
+);
+router.patch(
+  '/me/password',
+  writeRateLimiter,
+  verifyToken,
+  validate(changePasswordSchema),
+  changeMyPassword
+);
 
 // Administrator management routes
-router.get('/', verifyToken, authorizeRoles(ROLES.ADMINISTRATOR), getUsers);
+router.get('/', readRateLimiter, verifyToken, authorizeRoles(ROLES.ADMINISTRATOR), getUsers);
 router.post(
   '/',
+  writeRateLimiter,
   verifyToken,
   authorizeRoles(ROLES.ADMINISTRATOR),
   validate(adminCreateUserSchema),
@@ -36,6 +53,7 @@ router.post(
 );
 router.patch(
   '/:id/state',
+  writeRateLimiter,
   verifyToken,
   authorizeRoles(ROLES.ADMINISTRATOR),
   validate(userIdParamSchema, 'params'),

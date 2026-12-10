@@ -4,7 +4,8 @@ import { prisma } from '../config/db.js';
 import { createMailTransporter, sendPasswordRecoveryEmail } from '../config/mailer.js';
 import { DEFAULT_ROLE_ID, USER_STATES } from '../models/user.model.js';
 import { generateTemporaryPassword } from '../utils/password.util.js';
-import { deleteCache } from './cache.service.js';
+import { deleteCache, setCache } from './cache.service.js';
+import { getJwtBlacklistKey } from '../middleware/auth.middleware.js';
 import { USERS_CACHE_KEY } from './user.service.js';
 
 const SALT_ROUNDS = 10;
@@ -192,4 +193,23 @@ export const recoverPassword = async ({ email }, transporter) => {
   await deleteCache(USERS_CACHE_KEY);
 
   return result;
+};
+
+/**
+ * Revokes an active JWT by storing it in Redis blacklist until its natural expiration (exp).
+ */
+export const logoutUser = async ({ token, tokenExp }) => {
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const remainingSeconds = tokenExp ? Math.max(1, tokenExp - nowSeconds) : 28800;
+
+  const stored = await setCache(
+    getJwtBlacklistKey(token),
+    { revokedAt: new Date().toISOString() },
+    remainingSeconds
+  );
+
+  return {
+    revoked: stored,
+    expires_in_seconds: remainingSeconds,
+  };
 };
