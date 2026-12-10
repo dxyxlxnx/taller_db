@@ -1,6 +1,9 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/db.js';
 import { USER_STATES } from '../models/user.model.js';
+import { getOrSetCache, deleteCache } from './cache.service.js';
+
+export const USERS_CACHE_KEY = 'cache:users:all';
 
 const SALT_ROUNDS = 10;
 
@@ -38,17 +41,20 @@ const formatUser = ({ role, ...user }) => ({
 });
 
 /**
- * Retrieves all users with their assigned role (excluding password_hash) using Prisma ORM.
+ * Retrieves all users with their assigned role (excluding password_hash)
+ * using Cache-Aside (Redis with absolute TTL -> PostgreSQL fallback via Prisma).
  */
 export const getAllUsers = async () => {
-  const users = await prisma.users.findMany({
-    select: USER_PUBLIC_SELECT,
-    orderBy: {
-      id: 'asc',
-    },
-  });
+  return getOrSetCache(USERS_CACHE_KEY, async () => {
+    const users = await prisma.users.findMany({
+      select: USER_PUBLIC_SELECT,
+      orderBy: {
+        id: 'asc',
+      },
+    });
 
-  return users.map(formatUser);
+    return users.map(formatUser);
+  });
 };
 
 /**
@@ -90,6 +96,8 @@ export const updateUserProfile = async (
       data: dataToUpdate,
       select: USER_PUBLIC_SELECT,
     });
+
+    await deleteCache(USERS_CACHE_KEY);
 
     return formatUser(updatedUser);
   } catch (error) {
@@ -140,6 +148,8 @@ export const changeUserPassword = async (userId, { current_password, new_passwor
     },
   });
 
+  await deleteCache(USERS_CACHE_KEY);
+
   return updated;
 };
 
@@ -175,6 +185,8 @@ export const createUserByAdmin = async ({
       select: USER_PUBLIC_SELECT,
     });
 
+    await deleteCache(USERS_CACHE_KEY);
+
     return formatUser(user);
   } catch (error) {
     if (error.code === 'P2002') {
@@ -205,6 +217,8 @@ export const updateUserState = async (targetUserId, requestingUserId, state) => 
       },
       select: USER_PUBLIC_SELECT,
     });
+
+    await deleteCache(USERS_CACHE_KEY);
 
     return formatUser(updatedUser);
   } catch (error) {

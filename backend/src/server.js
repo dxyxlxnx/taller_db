@@ -7,6 +7,11 @@ import morgan from 'morgan';
 import 'dotenv/config';
 
 import { testConnection } from './config/db.js';
+import { connectRedis, disconnectRedis } from './config/redis.js';
+import {
+  apiRateLimiter,
+  refreshRateLimiters,
+} from './middleware/rateLimit.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import healthRoutes from './routes/health.routes.js';
@@ -21,6 +26,9 @@ app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Rate limiting middleware (general API level)
+app.use('/api/v1', apiRateLimiter);
 
 // API v1 routes
 app.use('/api/v1/health', healthRoutes);
@@ -46,9 +54,25 @@ export const startServer = async () => {
   }
 
   await testConnection();
-  app.listen(PORT, () => {
+  const redisConnected = await connectRedis();
+
+  if (redisConnected) {
+    refreshRateLimiters();
+  }
+
+  const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
+
+  const shutdown = async () => {
+    await disconnectRedis();
+    server.close(() => process.exit(0));
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+
+  return server;
 };
 
 const isMainModule =

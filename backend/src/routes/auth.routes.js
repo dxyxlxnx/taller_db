@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { register, login, forgotPassword } from '../controllers/auth.controller.js';
+import { authRateLimiter } from '../middleware/rateLimit.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import {
   registerSchema,
@@ -8,6 +9,8 @@ import {
 } from '../schemas/auth.schema.js';
 
 const router = Router();
+
+router.use(authRateLimiter);
 
 router.post('/register', validate(registerSchema), register);
 router.post('/login', validate(loginSchema), login);
