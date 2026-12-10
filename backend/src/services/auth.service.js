@@ -4,6 +4,8 @@ import { prisma } from '../config/db.js';
 import { createMailTransporter, sendPasswordRecoveryEmail } from '../config/mailer.js';
 import { DEFAULT_ROLE_ID, USER_STATES } from '../models/user.model.js';
 import { generateTemporaryPassword } from '../utils/password.util.js';
+import { deleteCache } from './cache.service.js';
+import { USERS_CACHE_KEY } from './user.service.js';
 
 const SALT_ROUNDS = 10;
 
@@ -58,6 +60,8 @@ export const registerUser = async ({
       },
     });
 
+    await deleteCache(USERS_CACHE_KEY);
+
     return user;
   } catch (error) {
     if (error.code === 'P2002') {
@@ -105,6 +109,8 @@ export const loginUser = async ({ email, password }) => {
     data: { last_access: new Date() },
     select: { last_access: true },
   });
+
+  await deleteCache(USERS_CACHE_KEY);
 
   const tokenPayload = {
     id: userRecord.id,
@@ -156,7 +162,7 @@ export const recoverPassword = async ({ email }, transporter) => {
   const newPassword = generateTemporaryPassword(10);
   const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
 
-  return prisma.$transaction(
+  const result = await prisma.$transaction(
     async (tx) => {
       const updatedUser = await tx.users.update({
         where: { id: userRecord.id },
@@ -183,4 +189,8 @@ export const recoverPassword = async ({ email }, transporter) => {
     },
     { maxWait: 5000, timeout: 20000 }
   );
+
+  await deleteCache(USERS_CACHE_KEY);
+
+  return result;
 };
