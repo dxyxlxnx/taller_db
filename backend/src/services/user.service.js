@@ -4,7 +4,6 @@ import { USER_STATES } from '../models/user.model.js';
 import { getOrSetCache, deleteCache } from './cache.service.js';
 
 export const USERS_CACHE_KEY = 'cache:users:all';
-
 const SALT_ROUNDS = 10;
 
 const USER_PUBLIC_SELECT = {
@@ -98,7 +97,6 @@ export const updateUserProfile = async (
     });
 
     await deleteCache(USERS_CACHE_KEY);
-
     return formatUser(updatedUser);
   } catch (error) {
     if (error.code === 'P2002') {
@@ -149,7 +147,6 @@ export const changeUserPassword = async (userId, { current_password, new_passwor
   });
 
   await deleteCache(USERS_CACHE_KEY);
-
   return updated;
 };
 
@@ -186,7 +183,6 @@ export const createUserByAdmin = async ({
     });
 
     await deleteCache(USERS_CACHE_KEY);
-
     return formatUser(user);
   } catch (error) {
     if (error.code === 'P2002') {
@@ -219,7 +215,6 @@ export const updateUserState = async (targetUserId, requestingUserId, state) => 
     });
 
     await deleteCache(USERS_CACHE_KEY);
-
     return formatUser(updatedUser);
   } catch (error) {
     if (error.code === 'P2025') {
