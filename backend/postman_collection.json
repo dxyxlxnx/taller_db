@@ -35,7 +35,7 @@
       "response": []
     },
     {
-      "name": "POST Register Admin",
+      "name": "POST Register Customer (Público)",
       "request": {
         "method": "POST",
         "header": [
@@ -46,7 +46,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"role_id\": 1,\n  \"id_card\": \"V-11223344\",\n  \"username\": \"admin_demo\",\n  \"first_name\": \"Ricardo\",\n  \"last_name\": \"Pineda\",\n  \"password\": \"Password123*\",\n  \"phone_number\": \"0414-7001122\",\n  \"email\": \"admin.demo@taller.com\"\n}",
+          "raw": "{\n  \"id_card\": \"V-11223344\",\n  \"username\": \"cliente_demo\",\n  \"first_name\": \"Ricardo\",\n  \"last_name\": \"Pineda\",\n  \"password\": \"Password123*\",\n  \"phone_number\": \"0414-7001122\",\n  \"email\": \"cliente.demo@taller.com\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -271,6 +271,203 @@
           "path": [
             "auth",
             "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET My Profile (/users/me)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/users/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH Update My Profile (/users/me)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Ricardo Actualizado\",\n  \"phone_number\": \"0414-7009999\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH Change My Password (/users/me/password)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"current_password\": \"Password123*\",\n  \"new_password\": \"NewPassword456*\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/me/password",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "me",
+            "password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create User by Admin (/users)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role_id\": 2,\n  \"id_card\": \"V-25998877\",\n  \"username\": \"mecanico_nuevo\",\n  \"first_name\": \"Luis\",\n  \"last_name\": \"Mendoza\",\n  \"password\": \"Mecanico123*\",\n  \"phone_number\": \"0424-7001234\",\n  \"email\": \"luis.mendoza@taller.com\",\n  \"state\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH Update User State (/users/:id/state)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"state\": \"SUSPEND\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/3/state",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "3",
+            "state"
           ]
         }
       },
