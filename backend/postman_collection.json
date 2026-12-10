@@ -56,7 +56,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id_card\": \"V-11223344\",\n  \"username\": \"cliente_demo\",\n  \"first_name\": \"Ricardo\",\n  \"last_name\": \"Pineda\",\n  \"password\": \"Password123*\",\n  \"phone_number\": \"0414-7001122\",\n  \"email\": \"cliente.demo@taller.com\"\n}",
+              "raw": "{\n  \"id_card\": \"V-33445566\",\n  \"username\": \"cliente_demo\",\n  \"first_name\": \"Ricardo\",\n  \"last_name\": \"Pineda\",\n  \"password\": \"Password123*\",\n  \"phone_number\": \"0414-7001122\",\n  \"email\": \"cliente.demo@taller.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -590,7 +590,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mazda\",\n  \"country_origin\": \"JAPAN\"\n}",
+              "raw": "{\n  \"name\": \"Honda\",\n  \"country_origin\": \"JAPAN\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -660,7 +660,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"brand_id\": 1,\n  \"name\": \"Yaris\",\n  \"category\": \"COMPACT\"\n}",
+              "raw": "{\n  \"brand_id\": 4,\n  \"name\": \"Yaris\",\n  \"category\": \"COMPACT\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
