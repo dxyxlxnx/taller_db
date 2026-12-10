@@ -48,6 +48,11 @@ app.use(errorHandler);
 
 // Start server
 export const startServer = async () => {
+  if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+    console.error('Fatal error: JWT_SECRET environment variable is required to start the server.');
+    process.exit(1);
+  }
+
   await testConnection();
   const redisConnected = await connectRedis();
 

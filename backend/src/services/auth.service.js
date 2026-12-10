@@ -16,10 +16,10 @@ const createHttpError = (statusCode, message) => {
 };
 
 /**
- * Registers a new user in PostgreSQL with a hashed password using Prisma ORM.
+ * Registers a new customer in PostgreSQL with a hashed password using Prisma ORM.
+ * Public registration always assigns DEFAULT_ROLE_ID (CUSTOMER).
  */
 export const registerUser = async ({
-  role_id,
   id_card,
   username,
   first_name,
@@ -29,12 +29,11 @@ export const registerUser = async ({
   email,
 }) => {
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  const assignedRoleId = role_id ?? DEFAULT_ROLE_ID;
 
   try {
     const user = await prisma.users.create({
       data: {
-        role_id: assignedRoleId,
+        role_id: DEFAULT_ROLE_ID,
         id_card,
         username,
         first_name,
@@ -92,16 +91,16 @@ export const loginUser = async ({ email, password }) => {
   });
 
   if (!userRecord || !userRecord.role) {
-    throw createHttpError(401, 'Invalid email or password.');
-  }
-
-  if (userRecord.state !== USER_STATES.ACTIVE) {
-    throw createHttpError(403, `Account is not active (current state: ${userRecord.state}).`);
+    throw createHttpError(401, 'Invalid credentials.');
   }
 
   const isPasswordValid = await bcrypt.compare(password, userRecord.password_hash);
   if (!isPasswordValid) {
-    throw createHttpError(401, 'Invalid email or password.');
+    throw createHttpError(401, 'Invalid credentials.');
+  }
+
+  if (userRecord.state !== USER_STATES.ACTIVE) {
+    throw createHttpError(403, `Account is not active (current state: ${userRecord.state}).`);
   }
 
   const updatedUser = await prisma.users.update({
